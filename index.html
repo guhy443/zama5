@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zama Interactive Quiz</title>
+<style>
+body, html {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  color: white;
+  overflow-x: hidden;
+}
+.page {
+  display: none;
+  height: 100vh;
+  padding: 20px;
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+.page.show {
+  display: block;
+  opacity: 1;
+  transform: translateX(0);
+}
+button {
+  display: block;
+  margin: 15px auto;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
+}
+button:hover {
+  transform: scale(1.05);
+  background: rgba(0,0,0,0.5);
+}
+.video-container {
+  margin: 20px auto;
+  max-width: 640px;
+}
+iframe, video {
+  width: 100%;
+  border-radius: 12px;
+}
+@keyframes flashGreen {
+  0% { background-color: #43e97b; }
+  50% { background-color: #28a745; }
+  100% { background-color: #43e97b; }
+}
+@keyframes flashRed {
+  0% { background-color: #fbc2eb; }
+  50% { background-color: #dc3545; }
+  100% { background-color: #fbc2eb; }
+}
+@keyframes confetti {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(200px) rotate(360deg); opacity: 0; }
+}
+.confetti {
+  position: absolute;
+  font-size: 24px;
+  animation: confetti 1.5s linear forwards;
+}
+</style>
+</head>
+<body>
+
+<!-- Intro Page -->
+<div class="page show" id="intro" style="background: linear-gradient(to right, #ff9966, #ff5e62);">
+  <h1>Welcome to the Zama Quiz 🎉</h1>
+  <p>Learn about FHE, Zama, and Confidential Blockchain while testing your knowledge!</p>
+
+  <div class="video-container">
+    <iframe src="https://www.youtube.com/embed/m8awofY-3Eg" 
+      title="Zama Intro Video" frameborder="0" allowfullscreen></iframe>
+  </div>
+
+  <button onclick="startQuiz()">Start Quiz 🚀</button>
+</div>
+
+<!-- Quiz Pages -->
+<div class="page" id="q1" style="background: linear-gradient(to right, #4facfe, #00f2fe);">
+  <h2>Question 1</h2>
+  <p>What does FHE stand for?</p>
+  <button onclick="checkAnswer(1, 'option1', this)">Fully Homomorphic Encryption</button>
+  <button onclick="checkAnswer(1, 'option2', this)">Fast Hardware Encryption</button>
+  <button onclick="checkAnswer(1, 'option3', this)">Fully Hidden Encoding</button>
+</div>
+
+<div class="page" id="q2" style="background: linear-gradient(to right, #43e97b, #38f9d7);">
+  <h2>Question 2</h2>
+  <p>What is Zama building with FHE?</p>
+  <button onclick="checkAnswer(2, 'option1', this)">Confidential blockchain and AI solutions</button>
+  <button onclick="checkAnswer(2, 'option2', this)">Regular web apps</button>
+  <button onclick="checkAnswer(2, 'option3', this)">Social media platform</button>
+</div>
+
+<div class="page" id="q3" style="background: linear-gradient(to right, #ff9a9e, #fad0c4);">
+  <h2>Question 3</h2>
+  <p>Which programming library is used for Zama’s FHE?</p>
+  <button onclick="checkAnswer(3, 'option1', this)">Concrete</button>
+  <button onclick="checkAnswer(3, 'option2', this)">React.js</button>
+  <button onclick="checkAnswer(3, 'option3', this)">TensorFlow</button>
+</div>
+
+<div class="page" id="q4" style="background: linear-gradient(to right, #a1c4fd, #c2e9fb);">
+  <h2>Question 4</h2>
+  <p>Why is privacy important in blockchain?</p>
+  <button onclick="checkAnswer(4, 'option1', this)">To selectively reveal information when needed</button>
+  <button onclick="checkAnswer(4, 'option2', this)">To hide everything forever</button>
+  <button onclick="checkAnswer(4, 'option3', this)">To make transactions slower</button>
+</div>
+
+<div class="page" id="q5" style="background: linear-gradient(to right, #fbc2eb, #a6c1ee);">
+  <h2>Question 5</h2>
+  <p>What is the name of Zama’s FHE-based virtual machine?</p>
+  <button onclick="checkAnswer(5, 'option1', this)">FHEVM</button>
+  <button onclick="checkAnswer(5, 'option2', this)">ZamaOS</button>
+  <button onclick="checkAnswer(5, 'option3', this)">SecureChain</button>
+</div>
+
+<!-- Result Page -->
+<div class="page" id="result" style="background: linear-gradient(to right, #00c6ff, #0072ff); position: relative;">
+  <h1>Your Quiz Result 🎯</h1>
+  <p id="score"></p>
+  <button onclick="restartQuiz()">Play Again 🔄</button>
+</div>
+
+<script>
+let score = 0;
+
+const answers = {
+  1: 'option1',
+  2: 'option1',
+  3: 'option1',
+  4: 'option1',
+  5: 'option1'
+};
+
+function startQuiz() {
+  document.getElementById("intro").classList.remove("show");
+  showPage("q1");
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove("show"));
+  const page = document.getElementById(id);
+  page.classList.add("show");
+}
+
+function checkAnswer(q, selected, btn) {
+  if(selected === answers[q]){
+    flashBackground(btn, 'green');
+    score++;
+    showConfetti();
+  } else {
+    flashBackground(btn, 'red');
+  }
+
+  setTimeout(() => {
+    if(q < 5){
+      showPage("q" + (q+1));
+    } else {
+      showResult();
+    }
+  }, 500);
+}
+
+function flashBackground(btn, color){
+  if(color==='green'){
+    btn.style.animation = 'flashGreen 0.5s';
+  } else {
+    btn.style.animation = 'flashRed 0.5s';
+  }
+  setTimeout(()=>{ btn.style.animation=''; },500);
+}
+
+function showResult(){
+  document.getElementById("score").innerText = "You scored " + score + " out of 5 🎉";
+  showPage("result");
+  for(let i=0;i<50;i++) createConfetti();
+}
+
+function restartQuiz(){
+  score=0;
+  startQuiz();
+}
+
+/* Confetti Animation */
+function createConfetti(){
+  const conf = document.createElement('div');
+  conf.className = 'confetti';
+  conf.innerText = '🎊';
+  conf.style.left = Math.random()*100 + 'vw';
+  document.getElementById("result").appendChild(conf);
+  setTimeout(()=>{ conf.remove(); },1500);
+}
+function showConfetti(){
+  createConfetti();
+}
+</script>
+
+</body>
+</html>
